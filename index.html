@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Historia Feliz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+Gujarati:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cover-ivory: #f4eee1;
+      --cover-ivory-dark: #dad0bc;
+      --gold: #a58038;
+      --gold-dark: #75561e;
+      --paper-bg: #fbf6eb;
+      --ink: #2c1f14;
+      --ink-muted: #6c5947;
+      --book-w: min(88vw, calc((100dvh - 44px) * 0.68), 430px);
+      --book-h: min(calc(100dvh - 44px), calc(88vw / 0.68), 630px);
+      --book-thick: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(255, 240, 220, 0.08) 0%, rgba(18, 12, 7, 0.48) 100%),
+        url('raw/bg.png') center / cover no-repeat;
+      background-attachment: fixed;
+      font-family: 'Noto Serif Gujarati', 'Cormorant Garamond', Georgia, serif;
+      color: var(--ink);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2000px;
+      overflow: hidden;
+    }
+
+    .hint-pill {
+      position: fixed;
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(30, 19, 12, 0.78);
+      color: #f7eedc;
+      border: 1px solid rgba(211, 178, 112, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 7px 17px;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .hint-pill.hidden {
+      opacity: 0;
+      transform: translate(-50%, 10px);
+    }
+
+    /* 3D Camera Rig */
+    .camera-rig {
+      position: relative;
+      width: var(--book-w);
+      height: var(--book-h);
+      transform-style: preserve-3d;
+      transform: rotateX(46deg) rotateZ(-26deg) scale(0.76) translateY(3%);
+      transition: transform 1.7s cubic-bezier(0.22, 0.82, 0.25, 1);
+      cursor: pointer;
+    }
+
+    .camera-rig.angle-90 {
+      transform: rotateX(0deg) rotateZ(0deg) scale(0.95) translateY(0%);
+    }
+
+    .camera-rig.reading {
+      transform: rotateX(0deg) rotateZ(0deg) scale(1) translateY(0%);
+      cursor: default;
+    }
+
+    @media (min-width: 960px) {
+      .camera-rig.reading {
+        transform: rotateX(0deg) rotateZ(0deg) scale(1) translateX(min(22%, 95px)) translateY(0%);
+      }
+    }
+
+    .book-shadow {
+      position: absolute;
+      inset: -4px -10px -16px -6px;
+      border-radius: 14px 16px 16px 14px;
+      background: rgba(20, 13, 7, 0.62);
+      filter: blur(20px);
+      transform: translateZ(-4px);
+      transition: all 1.7s cubic-bezier(0.22, 0.82, 0.25, 1);
+      pointer-events: none;
+    }
+
+    .camera-rig.angle-90 .book-shadow,
+    .camera-rig.reading .book-shadow {
+      inset: 10px 6px -16px 6px;
+      filter: blur(15px);
+      background: rgba(20, 13, 7, 0.52);
+    }
+
+    .book-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    /* Back Hardcover Board */
+    .back-board {
+      position: absolute;
+      inset: -7px -9px -7px -5px;
+      background: linear-gradient(135deg, var(--cover-ivory) 0%, var(--cover-ivory-dark) 100%);
+      border-radius: 8px 12px 12px 8px;
+      transform: translateZ(0px);
+      box-shadow:
+        inset 0 0 0 1px rgba(122, 91, 36, 0.35),
+        0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Rounded Spine */
+    .book-spine {
+      position: absolute;
+      top: -7px;
+      bottom: -7px;
+      left: -5px;
+      width: var(--book-thick);
+      transform-origin: left center;
+      transform: translateZ(0px) rotateY(-90deg);
+      background: linear-gradient(90deg, #dcd0b8 0%, #f2ebdc 28%, #e5dac3 65%, #cfc1a5 100%);
+      border-radius: 6px 0 0 6px;
+      box-shadow: inset 0 0 0 1px rgba(122, 91, 36, 0.3);
+    }
+
+    /* Right/Top/Bottom Paper Stack Edges */
+    .paper-edge-bottom {
+      position: absolute;
+      left: 2px;
+      right: 1px;
+      bottom: 0px;
+      height: calc(var(--book-thick) - 2px);
+      transform-origin: bottom center;
+      transform: translateZ(1px) rotateX(-90deg);
+      background:
+        linear-gradient(180deg, rgba(80, 62, 40, 0.18) 0%, transparent 18%, transparent 82%, rgba(80, 62, 40, 0.22) 100%),
+        repeating-linear-gradient(0deg, #faf5ea 0px, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
+      border-radius: 0 0 4px 10px;
+    }
+
+    .paper-edge-right {
+      position: absolute;
+      top: 0px;
+      bottom: 0px;
+      right: 0px;
+      width: calc(var(--book-thick) - 2px);
+      transform-origin: right center;
+      transform: translateZ(1px) rotateY(90deg);
+      background:
+        linear-gradient(90deg, rgba(80, 62, 40, 0.16) 0%, transparent 20%, transparent 80%, rgba(80, 62, 40, 0.22) 100%),
+        repeating-linear-gradient(90deg, #faf5ea 0px, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
+    }
+
+    .paper-edge-top {
+      position: absolute;
+      left: 2px;
+      right: 1px;
+      top: 0px;
+      height: calc(var(--book-thick) - 2px);
+      transform-origin: top center;
+      transform: translateZ(1px) rotateX(90deg);
+      background:
+        repeating-linear-gradient(0deg, #faf5ea 0px, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
+    }
+
+    /* Base Page Reader Surface (Right side active page) */
+    .page-stack-surface {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(calc(var(--book-thick) - 1px));
+      transform-style: preserve-3d;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.75), transparent 65%),
+        linear-gradient(90deg, rgba(125, 92, 42, 0.22) 0%, rgba(251, 246, 235, 0) 7%, rgba(251, 246, 235, 0) 97%, rgba(145, 110, 52, 0.08) 100%),
+        var(--paper-bg);
+      border-radius: 3px 9px 9px 3px;
+      border: 1px solid #d9ccb2;
+      box-shadow: inset 10px 0 18px rgba(85, 62, 34, 0.11);
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+
+    .page-sheet-inner {
+      position: relative;
+      flex: 1;
+      margin: 9px;
+      border: 1.5px solid rgba(165, 128, 56, 0.65);
+      border-radius: 5px;
+      padding: 11px 14px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: var(--paper-bg);
+    }
+
+    .page-sheet-inner::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 0.75px solid rgba(165, 128, 56, 0.35);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .p-corner {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-color: var(--gold);
+      border-style: solid;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .p-corner.tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; border-top-left-radius: 2px; }
+    .p-corner.tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; border-top-right-radius: 2px; }
+    .p-corner.bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; border-bottom-left-radius: 2px; }
+    .p-corner.br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; border-bottom-right-radius: 2px; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-size: 10.5px;
+      letter-spacing: 1.4px;
+      color: var(--gold-dark);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(165, 128, 56, 0.28);
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .story-viewport {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 3px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .story-text {
+      width: 100%;
+      color: var(--ink);
+      font-family: 'Noto Serif Gujarati', 'Cormorant Garamond', Georgia, serif;
+      font-size: 15.5px;
+      font-weight: 400;
+      line-height: 1.66;
+      letter-spacing: 0.1px;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .story-text p {
+      text-indent: 1.55em;
+    }
+
+    .story-text p + p {
+      margin-top: 0.88em;
+    }
+
+    .story-text.centered-short {
+      text-align: center;
+      font-size: 21px;
+      font-weight: 500;
+      line-height: 1.75;
+    }
+
+    .story-text.centered-short p {
+      text-indent: 0;
+    }
+
+    .ending-flourish {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 132px;
+      margin: 8px auto 0;
+      pointer-events: none;
+    }
+
+    .ending-flourish svg {
+      width: 100%;
+      height: 18px;
+      overflow: visible;
+    }
+
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(165, 128, 56, 0.28);
+      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    .nav-btn {
+      background: linear-gradient(180deg, #fdf9f0 0%, #efe5cf 100%);
+      border: 1px solid rgba(165, 128, 56, 0.65);
+      color: var(--gold-dark);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 2px 5px rgba(75, 52, 24, 0.08);
+    }
+
+    #prevBtn {
+      background: linear-gradient(180deg, #ebd2a0 0%, #d5b272 58%, #c49c56 100%);
+      border: 1px solid rgba(160, 118, 48, 0.72);
+      color: #4b3312;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 15px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 250, 232, 0.75),
+        0 2px 5px rgba(92, 63, 20, 0.22);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .page-dots {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* SEAMLESS CURVED PAPER CURL OVERLAY */
+    .curl-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+      transform-style: preserve-3d;
+      perspective: 1450px;
+      overflow: visible;
+    }
+
+    .curl-stage.active {
+      display: block;
+    }
+
+    .curl-under-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(45, 30, 14, 0.26) 0%, rgba(45, 30, 14, 0.06) 35%, rgba(45, 30, 14, 0) 62%);
+      opacity: 0;
+      border-radius: 3px 9px 9px 3px;
+    }
+
+    .curl-strip {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      transform-style: preserve-3d;
+      transform-origin: left center;
+      will-change: transform;
+    }
+
+    .curl-strip-front,
+    .curl-strip-back {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -0.75px;
+      right: -0.75px;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: var(--paper-bg);
+    }
+
+    .curl-strip-back {
+      transform: rotateY(180deg);
+      background-color: #f8f2e4;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.8), transparent 65%),
+        linear-gradient(270deg, rgba(125, 92, 42, 0.22) 0%, rgba(250, 245, 234, 0) 10%, rgba(250, 245, 234, 0) 92%, rgba(165, 128, 56, 0.12) 100%);
+      background-repeat: no-repeat;
+      border-top: 1px solid #d9ccb2;
+      border-bottom: 1px solid #d9ccb2;
+    }
+
+    .curl-strip-clone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.75), transparent 65%),
+        linear-gradient(90deg, rgba(145, 110, 52, 0.16) 0%, rgba(251, 246, 235, 0) 6%, rgba(251, 246, 235, 0) 97%, rgba(145, 110, 52, 0.08) 100%),
+        var(--paper-bg);
+      border: 1px solid #d9ccb2;
+      border-radius: 3px 9px 9px 3px;
+      pointer-events: none;
+    }
+
+    /* Front Hardcover Board */
+    .front-cover {
+      position: absolute;
+      inset: -7px -9px -7px -5px;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transform: translateZ(var(--book-thick)) rotateY(0deg);
+      transition: transform 1.4s cubic-bezier(0.32, 0.72, 0.24, 1);
+      will-change: transform;
+      z-index: 30;
+      border-radius: 8px 12px 12px 8px;
+    }
+
+    .front-cover.open {
+      transform: translateZ(var(--book-thick)) rotateY(-176deg);
+      pointer-events: none;
+    }
+
+    .cover-front-face,
+    .cover-inside-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 8px 12px 12px 8px;
+      transform-style: preserve-3d;
+    }
+
+    .cover-front-face {
+      transform: translateZ(0.5px);
+      will-change: transform;
+      background:
+        repeating-linear-gradient(0deg, rgba(132, 114, 84, 0.045) 0px, rgba(132, 114, 84, 0.045) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(132, 114, 84, 0.045) 0px, rgba(132, 114, 84, 0.045) 1px, transparent 1px, transparent 3px),
+        linear-gradient(135deg, #f6f0e4 0%, #ece3d1 64%, #e1d5be 100%);
+      box-shadow:
+        inset 16px 0 20px -10px rgba(70, 50, 25, 0.24),
+        inset -2px 0 4px rgba(255, 255, 255, 0.75),
+        inset 0 0 0 1.2px rgba(138, 104, 45, 0.38),
+        0 3px 8px rgba(35, 22, 10, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 16px 24px;
+    }
+
+    .cover-hinge {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 15px;
+      width: 5px;
+      background: linear-gradient(90deg, rgba(85, 62, 32, 0.26) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(85, 62, 32, 0.14) 100%);
+    }
+
+    .cover-art-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(0.5px);
+    }
+
+    .cover-border-line {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cover-border-line.top-left,
+    .cover-border-line.top-right {
+      top: 12px;
+      height: 4px;
+      width: 21%;
+      border-top: 1.15px solid rgba(154, 118, 48, 0.72);
+      border-bottom: 0.75px solid rgba(154, 118, 48, 0.45);
+    }
+    .cover-border-line.top-left { left: 20%; }
+    .cover-border-line.top-right { right: 20%; }
+
+    .cover-border-line.bottom-left,
+    .cover-border-line.bottom-right {
+      bottom: 12px;
+      height: 4px;
+      width: 21%;
+      border-top: 0.75px solid rgba(154, 118, 48, 0.45);
+      border-bottom: 1.15px solid rgba(154, 118, 48, 0.72);
+    }
+    .cover-border-line.bottom-left { left: 20%; }
+    .cover-border-line.bottom-right { right: 20%; }
+
+    .cover-border-line.left-top,
+    .cover-border-line.left-bottom {
+      left: 12px;
+      width: 4px;
+      height: 27%;
+      border-left: 1.15px solid rgba(154, 118, 48, 0.72);
+      border-right: 0.75px solid rgba(154, 118, 48, 0.45);
+    }
+    .cover-border-line.left-top { top: 16%; }
+    .cover-border-line.left-bottom { bottom: 16%; }
+
+    .cover-border-line.right-top,
+    .cover-border-line.right-bottom {
+      right: 12px;
+      width: 4px;
+      height: 27%;
+      border-left: 0.75px solid rgba(154, 118, 48, 0.45);
+      border-right: 1.15px solid rgba(154, 118, 48, 0.72);
+    }
+    .cover-border-line.right-top { top: 16%; }
+    .cover-border-line.right-bottom { bottom: 16%; }
+
+    .cover-filigree-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transform: translateZ(0.2px);
+    }
+
+    .cover-title-group {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      width: 88%;
+      transform: translateZ(0.4px);
+    }
+
+    .cover-title {
+      font-family: 'Playfair Display', 'Cinzel', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      font-size: clamp(34px, 9.2vw, 50px);
+      font-weight: 600;
+      color: #8a6526;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+      text-align: center;
+      width: 100%;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.82);
+    }
+
+    .cover-subtitle {
+      font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+      font-size: clamp(12px, 3.2vw, 15px);
+      font-weight: 600;
+      font-style: italic;
+      color: #8c6a29;
+      letter-spacing: 0.6px;
+      margin-top: 5px;
+      padding-right: 8px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .cover-inside-face {
+      transform: rotateY(180deg) translateZ(0.5px);
+      background: linear-gradient(135deg, #efe7d6 0%, #e1d4bc 100%);
+      border: 1px solid #cbbda2;
+      box-shadow: inset -12px 0 20px rgba(70, 50, 25, 0.16);
+    }
+
+    /* LEFT-SIDE FLIPPED WHITE PAGES STACK */
+    .left-flipped-stack {
+      position: absolute;
+      top: 7px;
+      bottom: 7px;
+      left: 9px;
+      right: 5px;
+      border-radius: 9px 3px 3px 9px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.82), transparent 65%),
+        linear-gradient(270deg, rgba(125, 92, 42, 0.24) 0%, rgba(250, 245, 234, 0.98) 8%, #f8f2e4 94%, #ebe1cc 100%);
+      border: 1px solid #d9ccb2;
+      box-shadow:
+        -3px 2px 6px rgba(55, 38, 18, 0.18),
+        inset -10px 0 18px rgba(85, 62, 34, 0.11);
+      opacity: 0;
+      transform: scaleX(0.96);
+      transform-origin: right center;
+      transition: opacity 0.22s ease, transform 0.22s ease, box-shadow 0.25s ease;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .left-flipped-stack.visible {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .left-flipped-inner {
+      position: relative;
+      flex: 1;
+      margin: 9px;
+      border: 1px solid rgba(165, 128, 56, 0.38);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+    }
+
+    .left-flipped-inner::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 0.6px solid rgba(165, 128, 56, 0.22);
+      border-radius: 3px;
+    }
+
+    .left-page-watermark {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 1.6px;
+      color: rgba(121, 89, 34, 0.45);
+    }
+
+    .left-page-emblem {
+      color: rgba(165, 128, 56, 0.38);
+      font-size: 22px;
+    }
+
+    .left-page-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 12.5px;
+      font-style: italic;
+      color: rgba(108, 89, 71, 0.55);
+    }
+
+    @media (max-width: 380px), (max-height: 690px) {
+      :root {
+        --book-w: min(90vw, calc((100dvh - 28px) * 0.67));
+        --book-h: min(calc(100dvh - 28px), calc(90vw / 0.67));
+      }
+      .page-sheet-inner {
+        margin: 7px;
+        padding: 8px 10px 7px;
+      }
+      .page-header {
+        font-size: 9.5px;
+        padding-bottom: 4px;
+      }
+      .page-footer {
+        padding-top: 5px;
+      }
+      .nav-btn {
+        padding: 5px 11px;
+        font-size: 10.5px;
+      }
+      #prevBtn {
+        padding: 5px 12px;
+      }
+      .page-dots {
+        font-size: 12.5px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      :root {
+        --book-w: min(440px, 42vw);
+        --book-h: min(640px, 84dvh);
+      }
+      .page-sheet-inner {
+        margin: 12px;
+        padding: 14px 18px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="camera-rig" id="cameraRig" role="button" tabindex="0" aria-label="Historia Feliz Book">
+      <div class="book-shadow"></div>
+
+      <div class="book-3d">
+        <div class="back-board"></div>
+        <div class="book-spine"></div>
+        <div class="paper-edge-top"></div>
+        <div class="paper-edge-bottom"></div>
+        <div class="paper-edge-right"></div>
+
+        <section class="page-stack-surface" id="pageSurface" aria-live="polite">
+          <div class="page-sheet-inner" id="baseSheetInner">
+            <span class="p-corner tl"></span>
+            <span class="p-corner tr"></span>
+            <span class="p-corner bl"></span>
+            <span class="p-corner br"></span>
+
+            <header class="page-header">
+              <span>HISTORIA FELIZ</span>
+            </header>
+
+            <div class="story-viewport" id="storyViewport">
+              <div class="story-text" id="storyText"></div>
+            </div>
+
+            <footer class="page-footer">
+              <button class="nav-btn" id="prevBtn" type="button">← PREV</button>
+              <span class="page-dots" id="footerCounter">1 of 13</span>
+              <button class="nav-btn" id="nextBtn" type="button">NEXT →</button>
+            </footer>
+          </div>
+
+          <div class="curl-stage" id="curlStage" aria-hidden="true">
+            <div class="curl-under-shadow" id="curlUnderShadow"></div>
+          </div>
+        </section>
+
+        <div class="front-cover" id="frontCover">
+          <div class="cover-front-face">
+            <div class="cover-hinge"></div>
+            <div class="cover-art-wrap">
+              <span class="cover-border-line top-left"></span>
+              <span class="cover-border-line top-right"></span>
+              <span class="cover-border-line bottom-left"></span>
+              <span class="cover-border-line bottom-right"></span>
+              <span class="cover-border-line left-top"></span>
+              <span class="cover-border-line left-bottom"></span>
+              <span class="cover-border-line right-top"></span>
+              <span class="cover-border-line right-bottom"></span>
+
+              <svg class="cover-filigree-svg" viewBox="0 0 300 420" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#8f6b29" />
+                    <stop offset="50%" stop-color="#b99247" />
+                    <stop offset="100%" stop-color="#7c5b20" />
+                  </linearGradient>
+
+                  <g id="cornerScroll" stroke="url(#goldFoil)" fill="none" stroke-linecap="round">
+                    <path d="M12,56 C12,26 26,12 56,12" stroke-width="1.25" />
+                    <path d="M16,46 C16,26 26,16 46,16" stroke-width="0.85" />
+                    <path d="M14,34 C22,34 26,28 24,22 C22,17 16,19 18,24 C19,27 23,26 23,23" stroke-width="0.95" />
+                    <path d="M34,14 C34,22 28,26 22,24 C17,22 19,16 24,18 C27,19 26,23 23,23" stroke-width="0.95" />
+                    <path d="M12,68 C17,64 18,57 13,53" stroke-width="0.9" />
+                    <path d="M68,12 C64,17 57,18 53,13" stroke-width="0.9" />
+                    <circle cx="29" cy="29" r="2.1" fill="url(#goldFoil)" stroke="none" />
+                    <circle cx="29" cy="29" r="4.3" stroke-width="0.7" stroke-dasharray="1.5 1.8" />
+                  </g>
+
+                  <g id="edgeOrnament" stroke="url(#goldFoil)" fill="none" stroke-linecap="round">
+                    <path d="M-22,0 C-15,-5 -8,-5 -3.5,0 C-1,2.5 1,2.5 3.5,0 C8,-5 15,-5 22,0" stroke-width="1" />
+                    <path d="M-15,2.5 C-9,6 -4.5,5 0,2 C4.5,5 9,6 15,2.5" stroke-width="0.8" />
+                    <circle cx="0" cy="-3" r="1.4" fill="url(#goldFoil)" stroke="none" />
+                  </g>
+                </defs>
+
+                <use href="#cornerScroll" x="0" y="0" />
+                <use href="#cornerScroll" x="0" y="0" transform="translate(300,0) scale(-1,1)" />
+                <use href="#cornerScroll" x="0" y="0" transform="translate(0,420) scale(1,-1)" />
+                <use href="#cornerScroll" x="0" y="0" transform="translate(300,420) scale(-1,-1)" />
+
+                <use href="#edgeOrnament" transform="translate(150, 14)" />
+                <use href="#edgeOrnament" transform="translate(150, 406) scale(1, -1)" />
+                <use href="#edgeOrnament" transform="translate(14, 210) rotate(-90)" />
+                <use href="#edgeOrnament" transform="translate(286, 210) rotate(90)" />
+
+                <g transform="translate(150, 74)" fill="url(#goldFoil)">
+                  <polygon points="0,-13 1.7,-2.2 13,0 1.7,2.2 0,13 -1.7,2.2 -13,0 -1.7,-2.2" />
+                  <polygon points="0,-8.5 1.3,-1.3 8.5,0 1.3,1.3 0,8.5 -1.3,1.3 -8.5,0 -1.3,-1.3" transform="rotate(45)" opacity="0.8" />
+                  <line x1="-6" y1="-6" x2="6" y2="6" stroke="url(#goldFoil)" stroke-width="0.65" opacity="0.7" />
+                  <line x1="6" y1="-6" x2="-6" y2="6" stroke="url(#goldFoil)" stroke-width="0.65" opacity="0.7" />
+                </g>
+              </svg>
+
+              <div class="cover-title-group">
+                <h1 class="cover-title">Historia Feliz</h1>
+                <span class="cover-subtitle">written by Sahil</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cover-inside-face">
+            <div class="left-flipped-stack" id="leftFlippedStack">
+              <div class="left-flipped-inner">
+                <span class="left-page-watermark">HISTORIA FELIZ</span>
+                <span class="left-page-emblem">✦</span>
+                <span class="left-page-num" id="leftFlippedLabel">Page 1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-pill" id="hintPill">Tap the book to look closer</div>
+  </main>
+
+  <script>
+    const storyPages = [
+      {
+        centered: true,
+        paragraphs: [
+          "મારી Story જાણવા માટે આજથી 3-4 વર્ષ પાછળ જઈએ."
+        ]
+      },
+      {
+        paragraphs: [
+          "મને પહેલા ગરબા જોવામાં પણ interest નહોતો. જ્યારે અમે અહીં રહેવા આવ્યા ત્યારે મારા Friends મને ખેંચીને ગરબા round માં લઈ ગયા. But, તો પણ મને કંઈ interest ન આવ્યો.",
+          "Next year 11th floor પર એક family રહેવા આવ્યું. એમાં એક છોકરી હતી તારાથી 1 year મોટી. તે મારી friend બની. હું 5th floor પર રહું છું. તો એ નવરાત્રી તેણે મને કીધું કે \"તું ખાલી બેઠો રહે રમે નહીં\".",
+          "મેં વિચાર્યું કે આને રમીને બતાડવું છે. એટલે મેં નક્કી કર્યું ગરબા શીખવાનું કેમ કે મને સાદા ગરબા પણ નહોતા આવડતા. તો એક દિવસ હું ને મારી friend અમે નીચે campus માં badminton રમતા હતા. ત્યારે એણે મને suggest કર્યું Kalrav class નું. કેમ કે એ પણ પહેલા ત્યાં જ જતી."
+        ]
+      },
+      {
+        paragraphs: [
+          "મેં first day ગરબા class join કર્યું. 22 ડિસેમ્બર. Starting ના 2 મહિના તો કંઈ ખબર જ ન પડી. ઘણી મહેનત કરવા છતાં અને ઘરે ઘણી practice કરવા છતાં પણ કંઈ ન આવડ્યું. બસ ખાલી 14, 32 આ જ steps આવડતા. Step no. 22 માં તો કંઈ ખબર જ ન પડી.",
+          "પછી છેલ્લે કંટાળીને ગરબા ક્લાસ જવાનું જ બંધ કરી દીધું. ને 1 મહિનાની રજા પાડી. પછી જ્યારે ત્યાં ગયો તો new steps શીખવ્યા હતા. એક તો આગળના step નહોતા આવડતા ઉપરથી new steps બીજા add થઈ ગયા.",
+          "એટલે હું 5 દિવસ ગયો પછી પાછું જવાનું બંધ કરી દીધું. ને પાછી I think 1-1.5 મહિના જેટલી રજા પાડી દીધી. બસ એ જ વિચારતો કે કંઈ આવડ્યું નહીં."
+        ]
+      },
+      {
+        centered: true,
+        paragraphs: [
+          "પછીથી બધું change થઈ ગયું. Just like magic."
+        ]
+      },
+      {
+        paragraphs: [
+          "હા તો પછી જ્યારે ક્લાસ ગયો ત્યારે એક અજાણ્યો છોકરો મારી પાસે આવ્યો ને અમે friend બની ગયા. એણે મને કીધું કે 10 થી 11 માં new batch start થવાની છે. એ મને ધરારથી new batch માં લઈ ગયો. એ batch માં હજુ starting જ થયું હતું. મેં વિચાર્યું કે જે steps નથી આવડતા એ આ batch માં શીખી લઉં. પછી પાછો 9 થી 10 માં જતો રહીશ.",
+          "But, થોડાક દિવસ પછી સર બધાને બોલાવી-બોલાવીને પૂછવા માંડ્યા કે 9 થી 10 માં આવશો કે 10 થી 11 માં. મારો friend sir સાથે કંઈક વાત કરીને direct મારી પાસે આવ્યો ને મારા કાનમાં આવીને કહે કે 10 થી 11 બોલજે. હું ગયો મેં 10 થી 11 કીધું.",
+          "પછી તો time change પણ ન થાય. એટલે હું હવે 9 થી 10 માં પણ ન જઈ શકું. અને મારો એ friend માત્ર 5 દિવસ class આવ્યો ને પછી ક્લાસ આવવાનું જ બંધ કરી દીધું. એ વડોદરા વયો ગયો. એક તો 9 થી 10 માં પણ હું ન જઈ શકું ને 10 થી 11 વાળી batch તો બહુ પાછળ હતી."
+        ]
+      },
+      {
+        paragraphs: [
+          "પણ એક દિવસ અચાનક જે steps મને આટલી બધી practice ને મહેનત કરવા છતાં પણ નહોતા આવડતા એ બધા steps મને એક વારમાં જ આવડી ગયા. એવું પણ નહોતું કે મેં આગળ practice કરી હોય કે step યાદ હોય. મને એક પણ step યાદ નહોતો ને અચાનક એક વારમાં બધા આવડી ગયા.",
+          "એટલે જોઈએ તો પેલો ખાલી મારી પાસે એટલે આવ્યો હતો ને એટલે friend બન્યો હતો જેથી હું time change કરું. જેથી future માં આપણે બેય ભેગા થઈ શકીએ. કેમ કે એના માટે time change કરવો જરૂરી હતો. ને I think એટલે મને starting માં steps નહોતા આવડતા. જો આવડી ગયા હોત તો મેં time change પણ ન કર્યો હોત.",
+          "પછી મારી internship start થઈ. એટલે પાછું class જવાનું બંધ કરી દીધું. પછી જ્યારે ક્લાસ આવ્યો ત્યારે મેં પહેલી વાર તને જોઈ."
+        ]
+      },
+      {
+        paragraphs: [
+          "હું starting માં તને like કરતો પણ એમ થતું કે શું કહું તારી પાસે આવીને. એટલે પછી રહેવા દીધું ને રમવા પર focus કર્યું. ને 5-6 દિવસ પછી Jenish સામેથી મારી પાસે આવ્યો. ત્યારે હું પણ વિચાર કરતો કે આટલા બધા છે ક્લાસમાં એ બધાને છોડીને મારી પાસે કેમ આવ્યો.",
+          "એના થોડાક દિવસ પછી મને દેખાણું કે તું પણ મને like કરે છે. તો પણ હું તારી પાસે ન આવ્યો. જ્યારે હું તારી બાજુમાંથી નીકળતો ત્યારે તું ને Princy એકબીજા સામે હસતા. આવું મેં ઘણી વાર નોટિસ કર્યું. મને યાદ છે તું મારી સામે જોતી એ.",
+          "પેલું યાદ છે. આપણી બેયની Activa બાજુમાં હતી. ત્યારે મેં ગાડી ખસેડીને \"બસ\" બોલ્યો હતો. એ મેં વિચાર્યું નહોતું. મતલબ હું તો ખાલી ગાડી ખસેડવાનો હતો. \"બસ\" શબ્દ અચાનક જ મારામાંથી નીકળી ગયો હતો. હું પણ ઘડીક વિચારમાં પડી ગયો કે આ શું બોલ્યો હું."
+        ]
+      },
+      {
+        paragraphs: [
+          "પછી હા, આપણી બેયની same situation હતી. તારે મારું નામ જાણવું હતું ને મારે તારું નામ જાણવું હતું. બસ ફરક એટલો હતો કે તેં Chirag પાસે મદદ માંગી ને પછી Result તો તને ખબર જ છે શું થયું.",
+          "જ્યારે Aarti મારી પાસે આવીને જોર-જોરથી બોલવા માંડી ત્યારે મને તારું નામ ખબર પડી. પણ ત્યારે મને એમ થયું કે જે like કરે છે એ તો આટલી દૂર ઊભી છે એ કેમ નથી આવતી અને જ્યારે ગાડી ખસેડી ત્યારે Princy એ તને thank you બોલવા કીધું ત્યારે પણ તેં એક વાર પણ મારી સામે ન જોયું. અને ત્યાં નીચે Class ના ઘણા લોકો બેઠા હતા. ને આરતી જોર-જોરથી બોલતી હતી એટલે હું ત્યાંથી નીકળી ગયો હતો."
+        ]
+      },
+      {
+        paragraphs: [
+          "એના પછીના દિવસે ગરબા round માં Princy એ તને ઈશારો કર્યો ને તું રાઉન્ડની બહાર નીકળીને મારી બાજુમાં આવીને રમવા માંડી એટલે નક્કી થઈ ગયું કે તું like કરે છે. બીજા દિવસે મેં Jenish ને કીધું હતું કે આજે આવજે ક્લાસમાં. તેણે મને હા પાડી હતી. પણ તે ન આવ્યો. જો એ આવ્યો હોત તો હું કહેવાનો હતો એને આપણું. Phone પર આવી વાત ન કહેવાય એટલે ન કીધું પછી.",
+          "એના પછીના દિવસે મેં તને 11:30 વાગે friend request મોકલી."
+        ]
+      },
+      {
+        paragraphs: [
+          "તું મને પૂછતી ને પેલા લોકો કેમ મારી પાસે આવીને ઊભા રહી જાય છે. મને પણ starting માં ખબર નહોતી. એ બધા કોઈ પણ reason લઈને મને હેરાન કરતા. જેથી હું ક્લાસ છોડી દઉં. તેં જ્યારે call પર મને કીધું કે તેં મારું નામ પુછાવ્યું હતું એટલે મને ખબર પડી કે એ લોકોને આ problem હતો. પણ એ લોકો કહેતા નહીં. બસ, આવીને હેરાન કરતા. આપણે જ્યારે first time ભેગા થયા ત્યારે સાથે રમ્યા હતા એટલે એ લોકોને ખબર પડી ગઈ હતી કે આપણે ભેગા થઈ ગયા છીએ. એટલે એ લોકો મને હેરાન કરવા આવતા. રોજે break time માં અને છૂટી વખતે. તને તો ખબર જ છે. તું તો રોજ જોતી પણ.",
+          "હું ને Chirag આખું વર્ષ સાથે રમ્યા છીએ. તેં નામ પુછાવ્યું એટલે એને problem આવ્યો. યાદ છે ને આપણે સાથે રમતા ત્યારે Chirag આપણી વચ્ચે આવીને રમવા માંડતો.",
+          "એટલે એ લોકો મારી પાસે આવીને ઊભા રહી જતા પણ કહેતા નહીં કે શું problem છે."
+        ]
+      },
+      {
+        paragraphs: [
+          "મારા friend એ મને કીધું કે ચિરાગ બધાને એમ કહેતો હતો કે \"અઠવાડિયામાં આ બેયનું છોડાવીને રહીશ એવું લાગશે તો ઘરે ફોન પણ કરાવીશ\". આવું મારા Friend એ મને કીધું કે ચિરાગ બધાને આમ કહેતો હતો.",
+          "મને ભલે આ બધું ત્યારે ખબર નહોતી. તો પણ હું શનિવારે તને ના પાડતો હતો કે ચિરાગને follow ના કર એ તને ખરાબ નજરથી જુએ છે. પણ તું મારી વાત માનવાને બદલે મારી સાથે લડવા બેસી ગઈ હતી ખાલી એને follow કરવા માટે. જોઈ લીધું ને શું થયું પછી....",
+          "જો મને ખબર હોત કે એ લોકો આપણું જાણે છે, તો હું જ garba class છોડી દેત. જેથી તારા family ને ખબર ન પડત.",
+          "આપણે બેયને એકબીજાનું નામ પણ ખબર નહોતી. ને એ પહેલા તો આપણું ક્લાસમાં ફેલાઈ ગયું હતું."
+        ]
+      },
+      {
+        paragraphs: [
+          "વિચાર કર મારા Friends મને ખેંચીને રમવા ન લઈ ગયા હોત તો, મારી friend એ મને કીધું ન હોત તો કે તું રમે નહીં બેઠો રહે, મને starting માં steps આવડી ગયા હોત તો, મારા Friend એ મારી પાસે time change ન કરાવ્યો હોત તો.",
+          "એક રીતે જોઈએ તો આપણે બેય ભેગા થઈએ એ માટેની વ્યવસ્થા 3-4 years પહેલા જ ચાલુ થઈ ગઈ હતી."
+        ]
+      },
+      {
+        centered: true,
+        flourish: true,
+        paragraphs: [
+          "Thanks for reading"
+        ]
+      }
+    ];
+
+    const cameraRig = document.getElementById("cameraRig");
+    const frontCover = document.getElementById("frontCover");
+    const hintPill = document.getElementById("hintPill");
+    const pageSurface = document.getElementById("pageSurface");
+    const storyViewport = document.getElementById("storyViewport");
+    const storyText = document.getElementById("storyText");
+    const footerCounter = document.getElementById("footerCounter");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const curlStage = document.getElementById("curlStage");
+    const curlUnderShadow = document.getElementById("curlUnderShadow");
+    const leftFlippedStack = document.getElementById("leftFlippedStack");
+    const leftFlippedLabel = document.getElementById("leftFlippedLabel");
+
+    const endingFlourishHTML = `
+      <div class="ending-flourish" aria-hidden="true">
+        <svg viewBox="0 0 140 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="flourishGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a58038" stop-opacity="0.15" />
+              <stop offset="35%" stop-color="#a58038" stop-opacity="0.85" />
+              <stop offset="50%" stop-color="#7c5b20" stop-opacity="1" />
+              <stop offset="65%" stop-color="#a58038" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#a58038" stop-opacity="0.15" />
+            </linearGradient>
+          </defs>
+          <line x1="6" y1="10" x2="54" y2="10" stroke="url(#flourishGrad)" stroke-width="1" />
+          <line x1="86" y1="10" x2="134" y2="10" stroke="url(#flourishGrad)" stroke-width="1" />
+          <path d="M54,10 C59,6 63,6 66,10 C63,14 59,14 54,10 Z" fill="url(#flourishGrad)" opacity="0.65" />
+          <path d="M86,10 C81,6 77,6 74,10 C77,14 81,14 86,10 Z" fill="url(#flourishGrad)" opacity="0.65" />
+          <polygon points="70,4.5 74.5,10 70,15.5 65.5,10" fill="#8f6a27" />
+          <circle cx="70" cy="10" r="1.4" fill="#fbf6eb" />
+        </svg>
+      </div>
+    `;
+
+    let bookState = 0;
+    let isAnimating = false;
+    let isTurning = false;
+    let currentPage = 0;
+
+    function fitTextToElement(targetEl, pageIndex) {
+      const page = storyPages[pageIndex];
+      targetEl.classList.toggle("centered-short", Boolean(page.centered));
+
+      const isCompact = window.innerWidth <= 380 || window.innerHeight <= 690;
+      let size = page.centered ? (isCompact ? 19.5 : 21.5) : (isCompact ? 14.5 : 15.8);
+      const minSize = 10.4;
+      targetEl.style.fontSize = size + "px";
+      targetEl.style.lineHeight = page.centered ? "1.75" : "1.62";
+
+      const maxHeight = storyViewport.clientHeight - 4;
+      while (targetEl.scrollHeight > maxHeight && size > minSize) {
+        size -= 0.3;
+        targetEl.style.fontSize = size.toFixed(2) + "px";
+        if (size < 13) {
+          targetEl.style.lineHeight = "1.48";
+        }
+      }
+    }
+
+    function updateLeftFlippedPages(pageIndex) {
+      if (pageIndex > 0) {
+        leftFlippedStack.classList.add("visible");
+        leftFlippedLabel.textContent = pageIndex === 1 ? "Page 1" : `Pages 1 – ${pageIndex}`;
+        const layers = Math.min(pageIndex, 6);
+        const shadows = [];
+        for (let l = 1; l <= layers; l++) {
+          shadows.push(`${-l * 1.4}px ${l * 0.7}px 0px #e8dec8`);
+        }
+        shadows.push(`-6px 4px 12px rgba(45, 30, 14, 0.24)`);
+        shadows.push(`inset -10px 0 18px rgba(85, 62, 34, 0.11)`);
+        leftFlippedStack.style.boxShadow = shadows.join(", ");
+      } else {
+        leftFlippedStack.classList.remove("visible");
+      }
+    }
+
+    function renderBasePage(index) {
+      const page = storyPages[index];
+      const flourishMarkup = page.flourish ? endingFlourishHTML : "";
+      storyText.innerHTML = page.paragraphs.map(p => `<p>${p}</p>`).join("") + flourishMarkup;
+      footerCounter.textContent = `${index + 1} of ${storyPages.length}`;
+      prevBtn.disabled = false;
+      nextBtn.textContent = index === storyPages.length - 1 ? "RESTART ↺" : "NEXT →";
+      fitTextToElement(storyText, index);
+    }
+
+    function runCurvedPageCurl(snapshotHTML, direction, onComplete) {
+      const STRIPS = 36;
+      const pageW = pageSurface.offsetWidth;
+      const pageH = pageSurface.offsetHeight;
+      const stripW = pageW / STRIPS;
+
+      Array.from(curlStage.querySelectorAll(".curl-strip")).forEach(el => el.remove());
+
+      const stripNodes = [];
+      let parentContainer = curlStage;
+
+      for (let i = 0; i < STRIPS; i++) {
+        const strip = document.createElement("div");
+        strip.className = "curl-strip";
+        strip.style.width = (stripW + 1.2) + "px";
+        strip.style.left = (i === 0 ? 0 : stripW) + "px";
+
+        const front = document.createElement("div");
+        front.className = "curl-strip-front";
+
+        const clone = document.createElement("div");
+        clone.className = "curl-strip-clone";
+        clone.style.left = (-i * stripW) + "px";
+        clone.style.width = pageW + "px";
+        clone.style.height = pageH + "px";
+        clone.innerHTML = snapshotHTML;
+
+        front.appendChild(clone);
+
+        const back = document.createElement("div");
+        back.className = "curl-strip-back";
+        back.style.backgroundSize = `${pageW}px 100%`;
+        back.style.backgroundPosition = `${-i * stripW}px 0`;
+
+        strip.appendChild(front);
+        strip.appendChild(back);
+        parentContainer.appendChild(strip);
+
+        stripNodes.push(strip);
+        parentContainer = strip;
+      }
+
+      curlStage.classList.add("active");
+
+      const duration = 1100;
+      const startTime = performance.now();
+
+      function easeInOutSine(t) {
+        return -(Math.cos(Math.PI * t) - 1) / 2;
+      }
+
+      function animateFrame(now) {
+        const rawT = Math.min(1, (now - startTime) / duration);
+        const eased = easeInOutSine(rawT);
+        const p = direction === "next" ? eased : 1 - eased;
+
+        const arch = Math.sin(p * Math.PI);
+        curlUnderShadow.style.opacity = (arch * 0.85).toFixed(3);
+
+        for (let i = 0; i < STRIPS; i++) {
+          const frac = i / (STRIPS - 1);
+          let deltaAngle = 0;
+
+          if (i === 0) {
+            deltaAngle = -p * 176 + arch * 24;
+          } else {
+            const bendWeight = Math.pow(frac, 0.65);
+            deltaAngle = -arch * 5.8 * bendWeight;
+          }
+
+          const liftZ = i === 0 ? 3 : arch * 1.1 * Math.sin(frac * Math.PI * 0.85 + 0.2);
+          stripNodes[i].style.transform = `translateZ(${liftZ.toFixed(2)}px) rotateY(${deltaAngle.toFixed(2)}deg)`;
+        }
+
+        if (rawT < 1) {
+          requestAnimationFrame(animateFrame);
+        } else {
+          curlStage.classList.remove("active");
+          Array.from(curlStage.querySelectorAll(".curl-strip")).forEach(el => el.remove());
+          onComplete();
+        }
+      }
+
+      requestAnimationFrame(animateFrame);
+    }
+
+    function flipToPage(targetIndex, direction) {
+      if (isTurning || targetIndex === currentPage) return;
+      isTurning = true;
+
+      if (direction === "next") {
+        const snapshotHTML = document.getElementById("baseSheetInner").outerHTML;
+        currentPage = targetIndex;
+        renderBasePage(currentPage);
+
+        runCurvedPageCurl(snapshotHTML, "next", () => {
+          updateLeftFlippedPages(currentPage);
+          isTurning = false;
+        });
+      } else {
+        const prevIndex = currentPage;
+        renderBasePage(targetIndex);
+        const targetSnapshotHTML = document.getElementById("baseSheetInner").outerHTML;
+        renderBasePage(prevIndex);
+
+        runCurvedPageCurl(targetSnapshotHTML, "prev", () => {
+          currentPage = targetIndex;
+          renderBasePage(currentPage);
+          updateLeftFlippedPages(currentPage);
+          isTurning = false;
+        });
+      }
+    }
+
+    function returnToCover90(resetPage = false) {
+      if (isAnimating || isTurning) return;
+      isAnimating = true;
+
+      if (resetPage) {
+        currentPage = 0;
+        updateLeftFlippedPages(0);
+        renderBasePage(0);
+      }
+
+      frontCover.classList.remove("open");
+      cameraRig.classList.remove("reading");
+      cameraRig.classList.add("angle-90");
+      hintPill.classList.add("hidden");
+
+      setTimeout(() => {
+        bookState = 1;
+        isAnimating = false;
+        hintPill.textContent = "Tap again to open the cover";
+        hintPill.classList.remove("hidden");
+      }, 1400);
+    }
+
+    function handleBookTap() {
+      if (isAnimating) return;
+
+      if (bookState === 0) {
+        isAnimating = true;
+        cameraRig.classList.add("angle-90");
+        hintPill.classList.add("hidden");
+
+        setTimeout(() => {
+          bookState = 1;
+          isAnimating = false;
+          hintPill.textContent = "Tap again to open the cover";
+          hintPill.classList.remove("hidden");
+        }, 1700);
+      } else if (bookState === 1) {
+        isAnimating = true;
+        hintPill.classList.add("hidden");
+        cameraRig.classList.remove("angle-90");
+        cameraRig.classList.add("reading");
+        frontCover.classList.add("open");
+
+        setTimeout(() => {
+          bookState = 2;
+          isAnimating = false;
+          fitTextToElement(storyText, currentPage);
+        }, 1400);
+      }
+    }
+
+    cameraRig.addEventListener("click", () => {
+      if (bookState < 2) handleBookTap();
+    });
+
+    cameraRig.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && bookState < 2) {
+        e.preventDefault();
+        handleBookTap();
+      }
+    });
+
+    prevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bookState < 2) return;
+      if (currentPage === 0) {
+        returnToCover90(false);
+      } else {
+        flipToPage(currentPage - 1, "prev");
+      }
+    });
+
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bookState < 2) return;
+      if (currentPage < storyPages.length - 1) {
+        flipToPage(currentPage + 1, "next");
+      } else {
+        returnToCover90(true);
+      }
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    storyViewport.addEventListener("touchstart", (e) => {
+      if (bookState < 2) return;
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    storyViewport.addEventListener("touchend", (e) => {
+      if (bookState < 2) return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0 && currentPage < storyPages.length - 1) {
+          flipToPage(currentPage + 1, "next");
+        } else if (dx > 0 && currentPage > 0) {
+          flipToPage(currentPage - 1, "prev");
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      fitTextToElement(storyText, currentPage);
+    });
+
+    renderBasePage(0);
+  </script>
+</body>
+</html>
