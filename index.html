@@ -2,7 +2,8 @@
 <html lang="gu">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#593f2c" />
   <title>Historia Feliz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,9 +17,11 @@
       --paper-bg: #fbf6eb;
       --ink: #2c1f14;
       --ink-muted: #6c5947;
-      --book-w: min(88vw, calc((100dvh - 44px) * 0.68), 430px);
-      --book-h: min(calc(100dvh - 44px), calc(88vw / 0.68), 630px);
+      --book-w: min(88vw, calc((100dvh - 52px) * 0.68), 430px);
+      --book-h: min(calc(100dvh - 52px), calc(88vw / 0.68), 630px);
       --book-thick: 26px;
+      --ease-book: cubic-bezier(0.22, 0.82, 0.25, 1);
+      --ease-cover: cubic-bezier(0.32, 0.72, 0.24, 1);
     }
 
     * {
@@ -26,19 +29,29 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     html, body {
       width: 100%;
       height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
       overflow: hidden;
       background:
         radial-gradient(ellipse at 50% 48%, rgba(255, 240, 220, 0.08) 0%, rgba(18, 12, 7, 0.48) 100%),
-        url('raw/bg.png') center / cover no-repeat;
+        url('raw/bg.png') center / cover no-repeat,
+        linear-gradient(180deg, #74563f 0%, #593f2c 50%, #412c1d 100%);
       background-attachment: fixed;
       font-family: 'Noto Serif Gujarati', 'Cormorant Garamond', Georgia, serif;
       color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [role="button"]:focus-visible,
+    button:focus-visible {
+      outline: 2.5px solid #e6c683;
+      outline-offset: 3px;
     }
 
     .stage {
@@ -46,10 +59,10 @@
       width: 100%;
       height: 100dvh;
       padding:
-        max(10px, env(safe-area-inset-top))
-        max(10px, env(safe-area-inset-right))
-        max(12px, env(safe-area-inset-bottom))
-        max(10px, env(safe-area-inset-left));
+        max(10px, env(safe-area-inset-top, 10px))
+        max(10px, env(safe-area-inset-right, 10px))
+        max(12px, env(safe-area-inset-bottom, 12px))
+        max(10px, env(safe-area-inset-left, 10px));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -59,24 +72,27 @@
 
     .hint-pill {
       position: fixed;
-      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 12px);
+      bottom: calc(max(10px, env(safe-area-inset-bottom, 10px)) + 12px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
-      background: rgba(30, 19, 12, 0.78);
+      background: rgba(30, 19, 12, 0.84);
       color: #f7eedc;
-      border: 1px solid rgba(211, 178, 112, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      padding: 7px 17px;
+      border: 1px solid rgba(211, 178, 112, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 7px 18px;
       border-radius: 999px;
       font-family: 'Poppins', sans-serif;
-      font-size: 12px;
+      font-size: clamp(11px, 3vw, 12px);
       letter-spacing: 0.4px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
       transition: opacity 0.4s ease, transform 0.4s ease;
       pointer-events: none;
       white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hint-pill.hidden {
@@ -91,7 +107,7 @@
       height: var(--book-h);
       transform-style: preserve-3d;
       transform: rotateX(46deg) rotateZ(-26deg) scale(0.76) translateY(3%);
-      transition: transform 1.7s cubic-bezier(0.22, 0.82, 0.25, 1);
+      transition: transform 1.65s var(--ease-book);
       cursor: pointer;
     }
 
@@ -117,7 +133,7 @@
       background: rgba(20, 13, 7, 0.62);
       filter: blur(20px);
       transform: translateZ(-4px);
-      transition: all 1.7s cubic-bezier(0.22, 0.82, 0.25, 1);
+      transition: all 1.65s var(--ease-book);
       pointer-events: none;
     }
 
@@ -207,10 +223,7 @@
       inset: 0;
       transform: translateZ(calc(var(--book-thick) - 1px));
       transform-style: preserve-3d;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.75), transparent 65%),
-        linear-gradient(90deg, rgba(125, 92, 42, 0.22) 0%, rgba(251, 246, 235, 0) 7%, rgba(251, 246, 235, 0) 97%, rgba(145, 110, 52, 0.08) 100%),
-        var(--paper-bg);
+      background: var(--paper-bg);
       border-radius: 3px 9px 9px 3px;
       border: 1px solid #d9ccb2;
       box-shadow: inset 10px 0 18px rgba(85, 62, 34, 0.11);
@@ -225,19 +238,21 @@
       margin: 9px;
       border: 1.5px solid rgba(165, 128, 56, 0.65);
       border-radius: 5px;
-      padding: 11px 14px 9px;
+      padding: 13px 16px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      background: var(--paper-bg);
+      background:
+        linear-gradient(90deg, rgba(125, 92, 42, 0.18) 0%, rgba(251, 246, 235, 0) 8%),
+        var(--paper-bg);
     }
 
     .page-sheet-inner::before {
       content: "";
       position: absolute;
       inset: 3px;
-      border: 0.75px solid rgba(165, 128, 56, 0.35);
+      border: 0.75px solid rgba(165, 128, 56, 0.38);
       border-radius: 3px;
       pointer-events: none;
     }
@@ -249,7 +264,8 @@
       border-color: var(--gold);
       border-style: solid;
       pointer-events: none;
-      opacity: 0.85;
+      opacity: 0.88;
+      z-index: 2;
     }
     .p-corner.tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; border-top-left-radius: 2px; }
     .p-corner.tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; border-top-right-radius: 2px; }
@@ -264,6 +280,7 @@
       font-size: 10.5px;
       letter-spacing: 1.4px;
       color: var(--gold-dark);
+      padding-top: 2px;
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(165, 128, 56, 0.28);
       flex-shrink: 0;
@@ -275,7 +292,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 3px;
+      padding: 8px 4px 10px;
       overflow: hidden;
       position: relative;
     }
@@ -289,6 +306,7 @@
       line-height: 1.66;
       letter-spacing: 0.1px;
       text-align: left;
+      text-shadow: 0 1px 0 rgba(251, 246, 235, 0.75);
       word-break: break-word;
     }
 
@@ -326,20 +344,21 @@
       overflow: visible;
     }
 
+    /* Dedicated lower button band */
     .page-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 7px;
+      padding: 7px 2px 2px;
       border-top: 1px solid rgba(165, 128, 56, 0.28);
       flex-shrink: 0;
       z-index: 5;
     }
 
     .nav-btn {
-      background: linear-gradient(180deg, #fdf9f0 0%, #efe5cf 100%);
-      border: 1px solid rgba(165, 128, 56, 0.65);
+      background: linear-gradient(180deg, rgba(253, 249, 240, 0.96) 0%, rgba(239, 229, 207, 0.96) 100%);
+      border: 1px solid rgba(165, 128, 56, 0.68);
       color: var(--gold-dark);
       font-family: 'Cinzel', serif;
       font-size: 11px;
@@ -348,8 +367,8 @@
       padding: 7px 14px;
       border-radius: 6px;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 2px 5px rgba(75, 52, 24, 0.08);
+      transition: transform 0.14s ease, opacity 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 2px 5px rgba(75, 52, 24, 0.1);
     }
 
     #prevBtn {
@@ -362,6 +381,12 @@
       box-shadow:
         inset 0 1px 0 rgba(255, 250, 232, 0.75),
         0 2px 5px rgba(92, 63, 20, 0.22);
+    }
+
+    @media (hover: hover) {
+      .nav-btn:not(:disabled):hover {
+        filter: brightness(1.03);
+      }
     }
 
     .nav-btn:active {
@@ -381,6 +406,7 @@
       font-weight: 600;
       color: var(--ink-muted);
       letter-spacing: 0.5px;
+      text-shadow: 0 1px 0 rgba(251, 246, 235, 0.8);
     }
 
     /* SEAMLESS CURVED PAPER CURL OVERLAY */
@@ -447,10 +473,7 @@
       bottom: 0;
       display: flex;
       flex-direction: column;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.75), transparent 65%),
-        linear-gradient(90deg, rgba(145, 110, 52, 0.16) 0%, rgba(251, 246, 235, 0) 6%, rgba(251, 246, 235, 0) 97%, rgba(145, 110, 52, 0.08) 100%),
-        var(--paper-bg);
+      background: var(--paper-bg);
       border: 1px solid #d9ccb2;
       border-radius: 3px 9px 9px 3px;
       pointer-events: none;
@@ -463,7 +486,7 @@
       transform-origin: left center;
       transform-style: preserve-3d;
       transform: translateZ(var(--book-thick)) rotateY(0deg);
-      transition: transform 1.4s cubic-bezier(0.32, 0.72, 0.24, 1);
+      transition: transform 1.4s var(--ease-cover);
       will-change: transform;
       z-index: 30;
       border-radius: 8px 12px 12px 8px;
@@ -487,130 +510,23 @@
     .cover-front-face {
       transform: translateZ(0.5px);
       will-change: transform;
-      background:
-        repeating-linear-gradient(0deg, rgba(132, 114, 84, 0.045) 0px, rgba(132, 114, 84, 0.045) 1px, transparent 1px, transparent 3px),
-        repeating-linear-gradient(90deg, rgba(132, 114, 84, 0.045) 0px, rgba(132, 114, 84, 0.045) 1px, transparent 1px, transparent 3px),
-        linear-gradient(135deg, #f6f0e4 0%, #ece3d1 64%, #e1d5be 100%);
+      background: url('raw/cover.png') center / 100% 100% no-repeat, var(--cover-ivory);
       box-shadow:
-        inset 16px 0 20px -10px rgba(70, 50, 25, 0.24),
-        inset -2px 0 4px rgba(255, 255, 255, 0.75),
-        inset 0 0 0 1.2px rgba(138, 104, 45, 0.38),
+        inset 10px 0 14px -8px rgba(70, 50, 25, 0.14),
+        inset -2px 0 4px rgba(255, 255, 255, 0.55),
+        inset 0 0 0 1.2px rgba(138, 104, 45, 0.25),
         0 3px 8px rgba(35, 22, 10, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px 16px 16px 24px;
+      overflow: hidden;
     }
 
     .cover-hinge {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 15px;
-      width: 5px;
-      background: linear-gradient(90deg, rgba(85, 62, 32, 0.26) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(85, 62, 32, 0.14) 100%);
-    }
-
-    .cover-art-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform: translateZ(0.5px);
-    }
-
-    .cover-border-line {
-      position: absolute;
+      left: 14px;
+      width: 3px;
+      background: linear-gradient(90deg, rgba(85, 62, 32, 0.12) 0%, rgba(255, 255, 255, 0.25) 50%, rgba(85, 62, 32, 0.06) 100%);
       pointer-events: none;
-      z-index: 1;
-    }
-    .cover-border-line.top-left,
-    .cover-border-line.top-right {
-      top: 12px;
-      height: 4px;
-      width: 21%;
-      border-top: 1.15px solid rgba(154, 118, 48, 0.72);
-      border-bottom: 0.75px solid rgba(154, 118, 48, 0.45);
-    }
-    .cover-border-line.top-left { left: 20%; }
-    .cover-border-line.top-right { right: 20%; }
-
-    .cover-border-line.bottom-left,
-    .cover-border-line.bottom-right {
-      bottom: 12px;
-      height: 4px;
-      width: 21%;
-      border-top: 0.75px solid rgba(154, 118, 48, 0.45);
-      border-bottom: 1.15px solid rgba(154, 118, 48, 0.72);
-    }
-    .cover-border-line.bottom-left { left: 20%; }
-    .cover-border-line.bottom-right { right: 20%; }
-
-    .cover-border-line.left-top,
-    .cover-border-line.left-bottom {
-      left: 12px;
-      width: 4px;
-      height: 27%;
-      border-left: 1.15px solid rgba(154, 118, 48, 0.72);
-      border-right: 0.75px solid rgba(154, 118, 48, 0.45);
-    }
-    .cover-border-line.left-top { top: 16%; }
-    .cover-border-line.left-bottom { bottom: 16%; }
-
-    .cover-border-line.right-top,
-    .cover-border-line.right-bottom {
-      right: 12px;
-      width: 4px;
-      height: 27%;
-      border-left: 0.75px solid rgba(154, 118, 48, 0.45);
-      border-right: 1.15px solid rgba(154, 118, 48, 0.72);
-    }
-    .cover-border-line.right-top { top: 16%; }
-    .cover-border-line.right-bottom { bottom: 16%; }
-
-    .cover-filigree-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      transform: translateZ(0.2px);
-    }
-
-    .cover-title-group {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      width: 88%;
-      transform: translateZ(0.4px);
-    }
-
-    .cover-title {
-      font-family: 'Playfair Display', 'Cinzel', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-      font-size: clamp(34px, 9.2vw, 50px);
-      font-weight: 600;
-      color: #8a6526;
-      letter-spacing: 0.4px;
-      line-height: 1.1;
-      text-align: center;
-      width: 100%;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.82);
-    }
-
-    .cover-subtitle {
-      font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
-      font-size: clamp(12px, 3.2vw, 15px);
-      font-weight: 600;
-      font-style: italic;
-      color: #8c6a29;
-      letter-spacing: 0.6px;
-      margin-top: 5px;
-      padding-right: 8px;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
     }
 
     .cover-inside-face {
@@ -691,19 +607,19 @@
 
     @media (max-width: 380px), (max-height: 690px) {
       :root {
-        --book-w: min(90vw, calc((100dvh - 28px) * 0.67));
-        --book-h: min(calc(100dvh - 28px), calc(90vw / 0.67));
+        --book-w: min(90vw, calc((100dvh - 34px) * 0.67));
+        --book-h: min(calc(100dvh - 34px), calc(90vw / 0.67));
       }
       .page-sheet-inner {
         margin: 7px;
-        padding: 8px 10px 7px;
+        padding: 10px 11px 8px;
       }
       .page-header {
         font-size: 9.5px;
         padding-bottom: 4px;
       }
       .page-footer {
-        padding-top: 5px;
+        padding: 5px 2px 1px;
       }
       .nav-btn {
         padding: 5px 11px;
@@ -724,7 +640,7 @@
       }
       .page-sheet-inner {
         margin: 12px;
-        padding: 14px 18px 12px;
+        padding: 16px 20px 12px;
       }
     }
   </style>
@@ -771,65 +687,6 @@
         <div class="front-cover" id="frontCover">
           <div class="cover-front-face">
             <div class="cover-hinge"></div>
-            <div class="cover-art-wrap">
-              <span class="cover-border-line top-left"></span>
-              <span class="cover-border-line top-right"></span>
-              <span class="cover-border-line bottom-left"></span>
-              <span class="cover-border-line bottom-right"></span>
-              <span class="cover-border-line left-top"></span>
-              <span class="cover-border-line left-bottom"></span>
-              <span class="cover-border-line right-top"></span>
-              <span class="cover-border-line right-bottom"></span>
-
-              <svg class="cover-filigree-svg" viewBox="0 0 300 420" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#8f6b29" />
-                    <stop offset="50%" stop-color="#b99247" />
-                    <stop offset="100%" stop-color="#7c5b20" />
-                  </linearGradient>
-
-                  <g id="cornerScroll" stroke="url(#goldFoil)" fill="none" stroke-linecap="round">
-                    <path d="M12,56 C12,26 26,12 56,12" stroke-width="1.25" />
-                    <path d="M16,46 C16,26 26,16 46,16" stroke-width="0.85" />
-                    <path d="M14,34 C22,34 26,28 24,22 C22,17 16,19 18,24 C19,27 23,26 23,23" stroke-width="0.95" />
-                    <path d="M34,14 C34,22 28,26 22,24 C17,22 19,16 24,18 C27,19 26,23 23,23" stroke-width="0.95" />
-                    <path d="M12,68 C17,64 18,57 13,53" stroke-width="0.9" />
-                    <path d="M68,12 C64,17 57,18 53,13" stroke-width="0.9" />
-                    <circle cx="29" cy="29" r="2.1" fill="url(#goldFoil)" stroke="none" />
-                    <circle cx="29" cy="29" r="4.3" stroke-width="0.7" stroke-dasharray="1.5 1.8" />
-                  </g>
-
-                  <g id="edgeOrnament" stroke="url(#goldFoil)" fill="none" stroke-linecap="round">
-                    <path d="M-22,0 C-15,-5 -8,-5 -3.5,0 C-1,2.5 1,2.5 3.5,0 C8,-5 15,-5 22,0" stroke-width="1" />
-                    <path d="M-15,2.5 C-9,6 -4.5,5 0,2 C4.5,5 9,6 15,2.5" stroke-width="0.8" />
-                    <circle cx="0" cy="-3" r="1.4" fill="url(#goldFoil)" stroke="none" />
-                  </g>
-                </defs>
-
-                <use href="#cornerScroll" x="0" y="0" />
-                <use href="#cornerScroll" x="0" y="0" transform="translate(300,0) scale(-1,1)" />
-                <use href="#cornerScroll" x="0" y="0" transform="translate(0,420) scale(1,-1)" />
-                <use href="#cornerScroll" x="0" y="0" transform="translate(300,420) scale(-1,-1)" />
-
-                <use href="#edgeOrnament" transform="translate(150, 14)" />
-                <use href="#edgeOrnament" transform="translate(150, 406) scale(1, -1)" />
-                <use href="#edgeOrnament" transform="translate(14, 210) rotate(-90)" />
-                <use href="#edgeOrnament" transform="translate(286, 210) rotate(90)" />
-
-                <g transform="translate(150, 74)" fill="url(#goldFoil)">
-                  <polygon points="0,-13 1.7,-2.2 13,0 1.7,2.2 0,13 -1.7,2.2 -13,0 -1.7,-2.2" />
-                  <polygon points="0,-8.5 1.3,-1.3 8.5,0 1.3,1.3 0,8.5 -1.3,1.3 -8.5,0 -1.3,-1.3" transform="rotate(45)" opacity="0.8" />
-                  <line x1="-6" y1="-6" x2="6" y2="6" stroke="url(#goldFoil)" stroke-width="0.65" opacity="0.7" />
-                  <line x1="6" y1="-6" x2="-6" y2="6" stroke="url(#goldFoil)" stroke-width="0.65" opacity="0.7" />
-                </g>
-              </svg>
-
-              <div class="cover-title-group">
-                <h1 class="cover-title">Historia Feliz</h1>
-                <span class="cover-subtitle">written by Sahil</span>
-              </div>
-            </div>
           </div>
 
           <div class="cover-inside-face">
@@ -1208,6 +1065,23 @@
       }
     });
 
+    document.addEventListener("keydown", (e) => {
+      if (bookState < 2 || isAnimating || isTurning) return;
+      if (e.key === "ArrowRight") {
+        if (currentPage < storyPages.length - 1) {
+          flipToPage(currentPage + 1, "next");
+        } else {
+          returnToCover90(true);
+        }
+      } else if (e.key === "ArrowLeft") {
+        if (currentPage === 0) {
+          returnToCover90(false);
+        } else {
+          flipToPage(currentPage - 1, "prev");
+        }
+      }
+    });
+
     prevBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (bookState < 2) return;
@@ -1241,7 +1115,7 @@
       if (bookState < 2) return;
       const dx = e.changedTouches[0].screenX - touchStartX;
       const dy = e.changedTouches[0].screenY - touchStartY;
-      if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) {
         if (dx < 0 && currentPage < storyPages.length - 1) {
           flipToPage(currentPage + 1, "next");
         } else if (dx > 0 && currentPage > 0) {
@@ -1252,7 +1126,7 @@
 
     window.addEventListener("resize", () => {
       fitTextToElement(storyText, currentPage);
-    });
+    }, { passive: true });
 
     renderBasePage(0);
   </script>
