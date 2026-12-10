@@ -10,8 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+Gujarati:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --cover-ivory: #f4eee1;
-      --cover-ivory-dark: #dad0bc;
+      --cover-ivory: #efe7d6;
+      --cover-ivory-dark: #dfd2b8;
       --gold: #a58038;
       --gold-dark: #75561e;
       --paper-bg: #fbf6eb;
@@ -154,27 +154,27 @@
     /* Back Hardcover Board */
     .back-board {
       position: absolute;
-      inset: -7px -9px -7px -5px;
+      inset: -4px -5px -4px -4px;
       background: linear-gradient(135deg, var(--cover-ivory) 0%, var(--cover-ivory-dark) 100%);
       border-radius: 8px 12px 12px 8px;
       transform: translateZ(0px);
       box-shadow:
-        inset 0 0 0 1px rgba(122, 91, 36, 0.35),
+        inset 0 0 0 1px rgba(122, 91, 36, 0.32),
         0 2px 6px rgba(0, 0, 0, 0.4);
     }
 
     /* Rounded Spine */
     .book-spine {
       position: absolute;
-      top: -7px;
-      bottom: -7px;
-      left: -5px;
+      top: -4px;
+      bottom: -4px;
+      left: -4px;
       width: var(--book-thick);
       transform-origin: left center;
       transform: translateZ(0px) rotateY(-90deg);
-      background: linear-gradient(90deg, #dcd0b8 0%, #f2ebdc 28%, #e5dac3 65%, #cfc1a5 100%);
+      background: linear-gradient(90deg, #d6c8ae 0%, #ebe2d0 32%, #e3d7c0 68%, #cfc0a3 100%);
       border-radius: 6px 0 0 6px;
-      box-shadow: inset 0 0 0 1px rgba(122, 91, 36, 0.3);
+      box-shadow: inset 0 0 0 1px rgba(122, 91, 36, 0.28);
     }
 
     /* Right/Top/Bottom Paper Stack Edges */
@@ -482,7 +482,7 @@
     /* Front Hardcover Board */
     .front-cover {
       position: absolute;
-      inset: -7px -9px -7px -5px;
+      inset: -4px -5px -4px -4px;
       transform-origin: left center;
       transform-style: preserve-3d;
       transform: translateZ(var(--book-thick)) rotateY(0deg);
@@ -510,7 +510,7 @@
     .cover-front-face {
       transform: translateZ(0.5px);
       will-change: transform;
-      background: url('raw/cover.png') center / 100% 100% no-repeat, var(--cover-ivory);
+      background: url('raw/cover.png') right center / 102% 100% no-repeat, var(--cover-ivory);
       box-shadow:
         inset 10px 0 14px -8px rgba(70, 50, 25, 0.14),
         inset -2px 0 4px rgba(255, 255, 255, 0.55),
@@ -531,7 +531,7 @@
 
     .cover-inside-face {
       transform: rotateY(180deg) translateZ(0.5px);
-      background: linear-gradient(135deg, #efe7d6 0%, #e1d4bc 100%);
+      background: linear-gradient(135deg, var(--cover-ivory) 0%, var(--cover-ivory-dark) 100%);
       border: 1px solid #cbbda2;
       box-shadow: inset -12px 0 20px rgba(70, 50, 25, 0.16);
     }
