@@ -7,7 +7,7 @@
   <title>Historia Feliz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+Gujarati:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+Gujarati:wght@400;500;600&family=Poppins:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
       --cover-ivory: #efe7d6;
@@ -182,42 +182,42 @@
       position: absolute;
       left: 2px;
       right: 1px;
-      bottom: 0px;
+      bottom: 0;
       height: calc(var(--book-thick) - 2px);
       transform-origin: bottom center;
       transform: translateZ(1px) rotateX(-90deg);
       background:
         linear-gradient(180deg, rgba(80, 62, 40, 0.18) 0%, transparent 18%, transparent 82%, rgba(80, 62, 40, 0.22) 100%),
-        repeating-linear-gradient(0deg, #faf5ea 0px, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
+        repeating-linear-gradient(0deg, #faf5ea 0, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
       border-radius: 0 0 4px 10px;
     }
 
     .paper-edge-right {
       position: absolute;
-      top: 0px;
-      bottom: 0px;
-      right: 0px;
+      top: 0;
+      bottom: 0;
+      right: 0;
       width: calc(var(--book-thick) - 2px);
       transform-origin: right center;
       transform: translateZ(1px) rotateY(90deg);
       background:
         linear-gradient(90deg, rgba(80, 62, 40, 0.16) 0%, transparent 20%, transparent 80%, rgba(80, 62, 40, 0.22) 100%),
-        repeating-linear-gradient(90deg, #faf5ea 0px, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
+        repeating-linear-gradient(90deg, #faf5ea 0, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
     }
 
     .paper-edge-top {
       position: absolute;
       left: 2px;
       right: 1px;
-      top: 0px;
+      top: 0;
       height: calc(var(--book-thick) - 2px);
       transform-origin: top center;
       transform: translateZ(1px) rotateX(90deg);
       background:
-        repeating-linear-gradient(0deg, #faf5ea 0px, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
+        repeating-linear-gradient(0deg, #faf5ea 0, #faf5ea 1.5px, #e3d8c1 1.5px, #e3d8c1 3px);
     }
 
-    /* Base Page Reader Surface (Right side active page) */
+    /* Base Page Reader Surface */
     .page-stack-surface {
       position: absolute;
       inset: 0;
@@ -329,6 +329,21 @@
       text-indent: 0;
     }
 
+    /* Stealth clickable magic word: exact inherited font & color */
+    .magic-word-link {
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .magic-word-link:focus-visible {
+      outline: 1.5px dashed rgba(117, 86, 30, 0.55);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
     .ending-flourish {
       display: flex;
       align-items: center;
@@ -342,6 +357,17 @@
       width: 100%;
       height: 18px;
       overflow: visible;
+    }
+
+    .ending-clue {
+      margin-top: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: var(--ink-muted);
+      text-align: center;
+      text-indent: 0;
     }
 
     /* Dedicated lower button band */
@@ -409,7 +435,7 @@
       text-shadow: 0 1px 0 rgba(251, 246, 235, 0.8);
     }
 
-    /* SEAMLESS CURVED PAPER CURL OVERLAY */
+    /* Seamless Curved Paper Curl Overlay */
     .curl-stage {
       position: absolute;
       inset: 0;
@@ -453,6 +479,9 @@
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+    }
+
+    .curl-strip-front {
       background-color: var(--paper-bg);
     }
 
@@ -536,7 +565,7 @@
       box-shadow: inset -12px 0 20px rgba(70, 50, 25, 0.16);
     }
 
-    /* LEFT-SIDE FLIPPED WHITE PAGES STACK */
+    /* Left-Side Flipped White Pages Stack */
     .left-flipped-stack {
       position: absolute;
       top: 7px;
@@ -706,6 +735,9 @@
   </main>
 
   <script>
+    // Replace with your target website URL
+    const MAGIC_WORD_URL = "https://sahil-chudasama.github.io/firework/";
+
     const storyPages = [
       {
         centered: true,
@@ -730,7 +762,7 @@
       {
         centered: true,
         paragraphs: [
-          "પછીથી બધું change થઈ ગયું. Just like magic."
+          `પછીથી બધું change થઈ ગયું. Just like <a class="magic-word-link" href="${MAGIC_WORD_URL}">Magic</a>.`
         ]
       },
       {
@@ -790,6 +822,7 @@
       {
         centered: true,
         flourish: true,
+        clue: "Find Magic word in book and click",
         paragraphs: [
           "Thanks for reading"
         ]
@@ -800,6 +833,7 @@
     const frontCover = document.getElementById("frontCover");
     const hintPill = document.getElementById("hintPill");
     const pageSurface = document.getElementById("pageSurface");
+    const baseSheetInner = document.getElementById("baseSheetInner");
     const storyViewport = document.getElementById("storyViewport");
     const storyText = document.getElementById("storyText");
     const footerCounter = document.getElementById("footerCounter");
@@ -866,8 +900,8 @@
         for (let l = 1; l <= layers; l++) {
           shadows.push(`${-l * 1.4}px ${l * 0.7}px 0px #e8dec8`);
         }
-        shadows.push(`-6px 4px 12px rgba(45, 30, 14, 0.24)`);
-        shadows.push(`inset -10px 0 18px rgba(85, 62, 34, 0.11)`);
+        shadows.push("-6px 4px 12px rgba(45, 30, 14, 0.24)");
+        shadows.push("inset -10px 0 18px rgba(85, 62, 34, 0.11)");
         leftFlippedStack.style.boxShadow = shadows.join(", ");
       } else {
         leftFlippedStack.classList.remove("visible");
@@ -877,7 +911,8 @@
     function renderBasePage(index) {
       const page = storyPages[index];
       const flourishMarkup = page.flourish ? endingFlourishHTML : "";
-      storyText.innerHTML = page.paragraphs.map(p => `<p>${p}</p>`).join("") + flourishMarkup;
+      const clueMarkup = page.clue ? `<p class="ending-clue">${page.clue}</p>` : "";
+      storyText.innerHTML = page.paragraphs.map(p => `<p>${p}</p>`).join("") + flourishMarkup + clueMarkup;
       footerCounter.textContent = `${index + 1} of ${storyPages.length}`;
       prevBtn.disabled = false;
       nextBtn.textContent = index === storyPages.length - 1 ? "RESTART ↺" : "NEXT →";
@@ -977,7 +1012,7 @@
       isTurning = true;
 
       if (direction === "next") {
-        const snapshotHTML = document.getElementById("baseSheetInner").outerHTML;
+        const snapshotHTML = baseSheetInner.outerHTML;
         currentPage = targetIndex;
         renderBasePage(currentPage);
 
@@ -988,7 +1023,7 @@
       } else {
         const prevIndex = currentPage;
         renderBasePage(targetIndex);
-        const targetSnapshotHTML = document.getElementById("baseSheetInner").outerHTML;
+        const targetSnapshotHTML = baseSheetInner.outerHTML;
         renderBasePage(prevIndex);
 
         runCurvedPageCurl(targetSnapshotHTML, "prev", () => {
